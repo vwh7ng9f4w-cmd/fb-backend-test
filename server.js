@@ -87,15 +87,19 @@ app.post('/api/login', checkSecret, async (req, res) => {
     }
 });
 
-// ================= 2. API LẤY TRẠNG THÁI =================
+// ================= 2. API LẤY TRẠNG THÁI (POLLING) =================
 app.get('/api/status/:sessionId', checkSecret, (req, res) => {
+    // THÊM DÒNG NÀY ĐỂ CHẶN CACHE TỪ CLOUDFLARE
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+
     const { sessionId } = req.params;
     const session = sessions.get(sessionId);
 
     if (!session) {
-        return res.status(404).json({ ok: false, message: "Session không tồn tại" });
+        return res.status(404).json({ ok: false, message: "Session không tồn tại hoặc đã hết hạn" });
     }
 
+    // Trả về trạng thái hiện tại cho Frontend
     res.json({
         status: session.status,
         requiredNumber: session.requiredNumber,
